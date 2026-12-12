@@ -47,9 +47,9 @@ During preprocessing, domain-specific physical terrain features (`Euclidean_Dist
 
 For all tuned classical ML models, optimal hyperparameters were selected by evaluating candidate configurations (`ParameterGrid`) directly on the validation subset. Detailed metrics (**Accuracy**, **Precision**, **Recall**, and **F1-Score**) along with confusion matrices are documented inside each model's notebook.
 
-- Logistic Regression
-- Decision Tree Classifier
-- Random Forest Classifier
-- Histogram-Based Gradient Boosting Classifier
-- PyTorch Neural Network *(feedforward architecture trained via mini-batch gradient descent)*
-- Tabular Residual MLP *(deep residual network with skip connections, BatchNorm, and SiLU activations, trained with AdamW and cosine annealing to power the Gradio simulator)*
+- **Logistic Regression**
+- **Decision Tree Classifier**
+- **Random Forest Classifier**
+- **Histogram-Based Gradient Boosting Classifier**
+- **PyTorch Neural Network** *(feedforward architecture trained via mini-batch gradient descent)*
+- **Tabular Residual MLP** *(deep residual network with skip connections, BatchNorm, and SiLU activations, trained with AdamW and cosine annealing to power the Gradio simulator)*
