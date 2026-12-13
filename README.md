@@ -4,7 +4,7 @@ Designed ML and Deep Learning models with optimal hyperparameters to predict the
 
 ## Repository Structure
 
-- `ForestCover_EDA.ipynb` — Exploratory data analysis and feature distribution study of the forest cover dataset.
+- `notebooks/ForestCover_EDA.ipynb` — Exploratory data analysis and feature distribution study of the forest cover dataset.
 - `notebooks/` — Benchmarking notebooks (`LR`, `DT`, `RF`, `HGB`, `NN`, `Residual_MLP`) for 7-class forest cover classification.
 - `forest-cover-app/` — Interactive Gradio web application (`app.py`), shared domain feature engineering (`features.py`), trained Tabular Residual MLP weights (`.pth`), fitted `ColumnTransformer` preprocessing pipeline (`.joblib`), and sample survey data (`sample_forest_survey.csv`).
 
