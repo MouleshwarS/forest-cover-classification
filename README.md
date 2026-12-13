@@ -12,8 +12,7 @@ Designed ML and Deep Learning models with optimal hyperparameters to predict the
 
 The dataset contains cartographic, hydrological, solar irradiance, and USFS soil survey observations from `4` wilderness areas of the Roosevelt National Forest in northern Colorado across `7` forest cover classes (*Spruce/Fir*, *Lodgepole Pine*, *Ponderosa Pine*, *Cottonwood/Willow*, *Aspen*, *Douglas-fir*, and *Krummholz*).
 
-- Title: Forest Cover Type Dataset
-- URL: https://www.kaggle.com/datasets/uciml/forest-cover-type-dataset
+[Forest Cover Type Dataset (Kaggle)](https://www.kaggle.com/datasets/uciml/forest-cover-type-dataset)
 
 <table>
   <thead>
