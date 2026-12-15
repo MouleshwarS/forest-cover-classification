@@ -460,4 +460,8 @@ forest_theme = Base(
 )
 
 if __name__ == "__main__":
-    demo.launch(theme=forest_theme)
+    demo.launch(theme=forest_theme, 
+                server_name="127.0.0.1",
+                server_port=7860,
+                inbrowser=True,
+                pwa=True)
