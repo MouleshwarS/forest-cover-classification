@@ -11,7 +11,7 @@ import torch
 
 import gradio as gr
 from gradio.themes.base import Base
-from gradio.themes.utils import colors, fonts
+from gradio.themes.utils import colors, fonts, sizes
 
 from features import (
     COVER_TYPE_NAMES,
@@ -37,6 +37,7 @@ model.eval()
 
 SOIL_LABELS = list(SOIL_DESCRIPTIONS.values())
 SOIL_LABEL_TO_IDX = {label: idx for idx, label in SOIL_DESCRIPTIONS.items()}
+PAGE_SIZE = 50
 
 
 def build_raw_dataframe(
@@ -119,29 +120,29 @@ def predict_single_plot(
         background: var(--background-fill-secondary);
         margin-top: 6px;
     ">
-        <div style="font-weight: 600; font-size: 14px; margin-bottom: 10px; color: var(--body-text-color);">
+        <div style="font-weight: 600; font-size: 16px; margin-bottom: 10px; color: var(--body-text-color);">
             Derived Physical Terrain Metrics
         </div>
         <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
             <div style="padding: 8px 10px; border: 1px solid var(--border-color-primary); border-radius: 8px; background: var(--background-fill-primary);">
-                <div style="font-size: 11px; color: var(--body-text-color-subdued);">Euclidean Dist. to Hydrology</div>
-                <div style="font-size: 15px; font-weight: 600; margin-top: 2px;">{df_feat['Euclidean_Dist_To_Hydrology'].iloc[0]:.1f} m</div>
+                <div style="font-size: 13px; color: var(--body-text-color-subdued);">Euclidean Dist. to Hydrology</div>
+                <div style="font-size: 17px; font-weight: 600; margin-top: 2px;">{df_feat['Euclidean_Dist_To_Hydrology'].iloc[0]:.1f} m</div>
             </div>
             <div style="padding: 8px 10px; border: 1px solid var(--border-color-primary); border-radius: 8px; background: var(--background-fill-primary);">
-                <div style="font-size: 11px; color: var(--body-text-color-subdued);">Water-Table Adj. Elevation</div>
-                <div style="font-size: 15px; font-weight: 600; margin-top: 2px;">{df_feat['Elevation_Hydrology_Diff'].iloc[0]:.1f} m</div>
+                <div style="font-size: 13px; color: var(--body-text-color-subdued);">Water-Table Adj. Elevation</div>
+                <div style="font-size: 17px; font-weight: 600; margin-top: 2px;">{df_feat['Elevation_Hydrology_Diff'].iloc[0]:.1f} m</div>
             </div>
             <div style="padding: 8px 10px; border: 1px solid var(--border-color-primary); border-radius: 8px; background: var(--background-fill-primary);">
-                <div style="font-size: 11px; color: var(--body-text-color-subdued);">Mean Solar Hillshade</div>
-                <div style="font-size: 15px; font-weight: 600; margin-top: 2px;">{df_feat['Hillshade_Mean'].iloc[0]:.1f} / 255</div>
+                <div style="font-size: 13px; color: var(--body-text-color-subdued);">Mean Solar Hillshade</div>
+                <div style="font-size: 17px; font-weight: 600; margin-top: 2px;">{df_feat['Hillshade_Mean'].iloc[0]:.1f} / 255</div>
             </div>
             <div style="padding: 8px 10px; border: 1px solid var(--border-color-primary); border-radius: 8px; background: var(--background-fill-primary);">
-                <div style="font-size: 11px; color: var(--body-text-color-subdued);">East–West Sun Shift</div>
-                <div style="font-size: 15px; font-weight: 600; margin-top: 2px;">{df_feat['Hillshade_Range'].iloc[0]:+.0f}</div>
+                <div style="font-size: 13px; color: var(--body-text-color-subdued);">East–West Sun Shift</div>
+                <div style="font-size: 17px; font-weight: 600; margin-top: 2px;">{df_feat['Hillshade_Range'].iloc[0]:+.0f}</div>
             </div>
             <div style="grid-column: span 2; padding: 8px 10px; border: 1px solid var(--border-color-primary); border-radius: 8px; background: var(--background-fill-primary);">
-                <div style="font-size: 11px; color: var(--body-text-color-subdued);">Cyclical Aspect Vector (Sin, Cos)</div>
-                <div style="font-size: 15px; font-weight: 600; margin-top: 2px;">({df_feat['Aspect_Sin'].iloc[0]:.2f}, {df_feat['Aspect_Cos'].iloc[0]:.2f}) <span style="font-size: 11px; font-weight: 400; color: var(--body-text-color-subdued);">— +Cos = North, +Sin = East</span></div>
+                <div style="font-size: 13px; color: var(--body-text-color-subdued);">Cyclical Aspect Vector (Sin, Cos)</div>
+                <div style="font-size: 17px; font-weight: 600; margin-top: 2px;">({df_feat['Aspect_Sin'].iloc[0]:.2f}, {df_feat['Aspect_Cos'].iloc[0]:.2f}) <span style="font-size: 13px; font-weight: 400; color: var(--body-text-color-subdued);">— +Cos = North, +Sin = East</span></div>
             </div>
         </div>
     </div>
@@ -190,14 +191,14 @@ def plot_elevation_sensitivity(
 
     fig = Figure(figsize=(12, 5))
     ax = fig.add_subplot(111)
-    colors = colormaps["tab10"](np.arange(10))
+    palette = colormaps["tab10"](np.arange(10))
     for i in range(7):
         ax.plot(
             elev_grid,
             probs[:, i] * 100,
             label=COVER_TYPE_NAMES[i],
             linewidth=2.2,
-            color=colors[i],
+            color=palette[i],
         )
 
     ax.axvline(
@@ -219,6 +220,47 @@ def plot_elevation_sensitivity(
     ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=True)
     fig.tight_layout()
     return fig
+
+
+def get_page_slice(df_preview: pd.DataFrame | None, page_idx: int):
+    if df_preview is None or len(df_preview) == 0:
+        return (
+            pd.DataFrame(),
+            0,
+            "<div style='text-align:center; padding-top:6px;'><b>Showing 0 predictions</b></div>",
+            gr.update(interactive=False),
+            gr.update(interactive=False),
+        )
+
+    total_rows = len(df_preview)
+    total_pages = max(1, (total_rows + PAGE_SIZE - 1) // PAGE_SIZE)
+    page_idx = max(0, min(page_idx, total_pages - 1))
+
+    start = page_idx * PAGE_SIZE
+    end = min(start + PAGE_SIZE, total_rows)
+    page_df = df_preview.iloc[start:end]
+
+    status = (
+        f"<div style='text-align:center; padding-top:6px;'>"
+        f"Showing <b>{start + 1:,}–{end:,}</b> of <b>{total_rows:,}</b> predictions "
+        f"&nbsp;|&nbsp; Page <b>{page_idx + 1}</b> / <b>{total_pages}</b>"
+        f"</div>"
+    )
+    return (
+        page_df,
+        page_idx,
+        status,
+        gr.update(interactive=page_idx > 0),
+        gr.update(interactive=page_idx < total_pages - 1),
+    )
+
+
+def go_prev_page(df_preview: pd.DataFrame | None, page_idx: int):
+    return get_page_slice(df_preview, page_idx - 1)
+
+
+def go_next_page(df_preview: pd.DataFrame | None, page_idx: int):
+    return get_page_slice(df_preview, page_idx + 1)
 
 
 def predict_batch_csv(csv_file):
@@ -259,7 +301,7 @@ def predict_batch_csv(csv_file):
     df_out = df_in.copy()
     df_out["Predicted_Cover_Type"] = pred_classes + 1
     df_out["Predicted_Species"] = [COVER_TYPE_NAMES[c] for c in pred_classes]
-    df_out["Confidence"] = np.round(top_confs, 4)
+    df_out["Confidence"] = np.round(top_confs.astype(np.float64), 4)
 
     # Summary distribution plot
     counts = pd.Series(pred_classes).value_counts().reindex(range(7), fill_value=0)
@@ -291,20 +333,18 @@ def predict_batch_csv(csv_file):
     out_path = os.path.join(tempfile.gettempdir(), "forest_cover_predictions.csv")
     df_out.to_csv(out_path, index=False)
 
-    return (
-        fig,
-        out_path,
-        df_out[
-            [
-                "Elevation",
-                "Aspect",
-                "Slope",
-                "Predicted_Cover_Type",
-                "Predicted_Species",
-                "Confidence",
-            ]
-        ].head(15),
-    )
+    preview_cols = [
+        "Elevation",
+        "Aspect",
+        "Slope",
+        "Predicted_Cover_Type",
+        "Predicted_Species",
+        "Confidence",
+    ]
+    df_preview = df_out[preview_cols].reset_index(drop=True)
+    page_df, page_idx, status, prev_upd, next_upd = get_page_slice(df_preview, 0)
+
+    return fig, out_path, df_preview, page_idx, page_df, status, prev_upd, next_upd
 
 
 # --- Ecological Presets (One Representative Terrain Profile per Cover Type) ---
@@ -437,12 +477,46 @@ with gr.Blocks(title="Forest Cover Type Simulator") as demo:
 
             batch_btn = gr.Button("Run Batch Inference", variant="primary")
             batch_plot = gr.Plot(label="Survey Species Composition")
-            batch_preview = gr.Dataframe(label="Preview (First 15 Predictions)")
+
+            batch_df_state = gr.State(value=None)
+            batch_page_state = gr.State(value=0)
+
+            with gr.Row():
+                prev_page_btn = gr.Button(
+                    f"← Previous {PAGE_SIZE}", size="sm", scale=1, interactive=False
+                )
+                page_status = gr.Markdown(
+                    "<div style='text-align:center; padding-top:6px;'>Run batch inference to view predictions.</div>"
+                )
+                next_page_btn = gr.Button(
+                    f"Next {PAGE_SIZE} →", size="sm", scale=1, interactive=False
+                )
+
+            batch_preview = gr.Dataframe(label="Predictions Preview")
 
             batch_btn.click(
                 fn=predict_batch_csv,
                 inputs=csv_input,
-                outputs=[batch_plot, csv_output, batch_preview],
+                outputs=[
+                    batch_plot,
+                    csv_output,
+                    batch_df_state,
+                    batch_page_state,
+                    batch_preview,
+                    page_status,
+                    prev_page_btn,
+                    next_page_btn,
+                ],
+            )
+            prev_page_btn.click(
+                fn=go_prev_page,
+                inputs=[batch_df_state, batch_page_state],
+                outputs=[batch_preview, batch_page_state, page_status, prev_page_btn, next_page_btn],
+            )
+            next_page_btn.click(
+                fn=go_next_page,
+                inputs=[batch_df_state, batch_page_state],
+                outputs=[batch_preview, batch_page_state, page_status, prev_page_btn, next_page_btn],
             )
 
     # Populate Tab 1 outputs on initial page load
@@ -456,12 +530,15 @@ forest_theme = Base(
     primary_hue=colors.emerald,
     secondary_hue=colors.teal,
     neutral_hue=colors.stone,
+    text_size=sizes.text_lg,
     font=[fonts.GoogleFont("Inter"), "ui-sans-serif", "system-ui", "sans-serif"],
 )
 
 if __name__ == "__main__":
-    demo.launch(theme=forest_theme, 
-                server_name="127.0.0.1",
-                server_port=7860,
-                inbrowser=True,
-                pwa=True)
+    demo.launch(
+        theme=forest_theme,
+        server_name="127.0.0.1",
+        server_port=7860,
+        inbrowser=True,
+        pwa=True,
+    )
